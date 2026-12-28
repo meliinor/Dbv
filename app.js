@@ -22,7 +22,9 @@ const DEFAULT_RULES=[
 "Não controlar ações, falas, pensamentos ou resultados de NPCs e de outros jogadores.",
 "Preservar habilidades de raça separadas das habilidades personalizadas e títulos.",
 "Separar habilidades, transformações, estados e itens; não misturar categorias.",
-"Em cenas do Melinor: primeira pessoa; narração entre _ _; falas entre * *; português simples; sem gírias; começar e terminar com o nome do personagem quando o formato de cena exigir.",
+"Em cenas do Melinor: primeira pessoa; narração entre _ _; falas entre * *; português simples; sem gírias; começar e terminar com o nome do personagem ativo.",
+"Escrever somente ações, falas e percepções do personagem ativo; nunca decidir ações, falas, pensamentos ou resultados de NPCs, narrador ou outros jogadores.",
+"Em cena pronta para WhatsApp, não incluir comentários do assistente, @menções ou bloco de status.",
 "Não revelar o Domínio dos Conceitos."
 ];
 const $=s=>document.querySelector(s);
