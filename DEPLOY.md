@@ -13,7 +13,7 @@
 O projeto foi preparado para Firebase Authentication, Firestore e Cloud Functions.
 
 1. Abra https://console.firebase.google.com/ e selecione o projeto `rpg-dragon-ball`.
-2. Em Authentication → Sign-in method, habilite **Google**.
+2. Em Authentication → Sign-in method, habilite **Google**.\n3. Em Firestore Database, crie o banco de dados (modo de produção) na região `southamerica-east1`.\n4. Em Authentication → Settings → Authorized domains, adicione `meliinor.github.io`.\n5. Em Project settings → General → Your apps, registre ou selecione um app Web e copie o objeto de configuração.\n6. No app publicado, abra Configurações, cole a configuração Web e clique **Conectar Firebase**.\n7. Clique **Entrar com Google**.\n8. O Firestore guarda os dados do usuário em `users/{uid}/app/state`; as regras impedem que um usuário leia os dados de outro.\n\n
 3. Em Authentication → Settings → Authorized domains, adicione `meliinor.github.io`.
 4. Em Project settings → General → Your apps, registre ou selecione um app Web e copie o objeto de configuração.
 5. No app publicado, abra Configurações, cole a configuração Web e clique **Conectar Firebase**.
