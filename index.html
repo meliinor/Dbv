@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0d12">
+  <title>Dragon Ball Versus — Central de Orquestração</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="Dragon Ball Versus">
+        <span class="brand-mark">DB</span>
+        <span><strong>VERSUS</strong><small>STUDIO · NOVA GERAÇÃO</small></span>
+      </a>
+      <div class="side-label">WORKSPACE</div>
+      <button class="nav-item active" data-view="overview"><span>◈</span> Visão geral</button>
+      <button class="nav-item" data-view="agents"><span>⌘</span> Equipe de agentes <b>10</b></button>
+      <button class="nav-item" data-view="proposals"><span>▤</span> Propostas <b id="proposal-count">0</b></button>
+      <button class="nav-item" data-view="history"><span>◷</span> Histórico</button>
+      <div class="sidebar-bottom">
+        <div class="connection"><i></i><span><b>Gemini</b><small>Backend não conectado</small></span><em>●</em></div>
+        <div class="profile"><div class="avatar">M</div><span><b>Administrador</b><small>Controle total</small></span><span class="dots">•••</span></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark">DB</span><b>VERSUS</b></div>
+        <div class="crumb">WORKSPACE <span>/</span> <b id="crumb-current">VISÃO GERAL</b></div>
+        <div class="top-actions"><span class="status-pill"><i></i> AMBIENTE DE DESENVOLVIMENTO</span><button class="icon-btn" title="Notificações">♧</button></div>
+      </header>
+
+      <section class="view active" id="view-overview">
+        <div class="hero">
+          <div><div class="eyebrow"><span></span> CENTRAL DE COMANDO</div><h1>Dragon Ball <span>Versus.</span></h1><p>Dez especialistas. Uma direção. Cada decisão sob seu controle.</p></div>
+          <div class="hero-orb">亀</div>
+        </div>
+        <div class="boss-card">
+          <div class="boss-icon">✦</div><div class="boss-copy"><div class="eyebrow">AUTORIDADE CENTRAL</div><h2>Chefe de Orquestra</h2><p>Coordena os agentes, compara propostas e organiza as revisões antes de qualquer aprovação.</p></div>
+          <div class="boss-tag"><i></i> NO COMANDO</div>
+        </div>
+        <div class="section-head"><div><div class="eyebrow">ESTRUTURA OPERACIONAL</div><h2>Seu time de desenvolvimento</h2></div><button class="text-button" data-goto="agents">Ver equipe completa ↗</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>AGENTES</span><strong>10</strong><small>5 frentes especializadas</small></article>
+          <article class="stat-card"><span>PROPOSTAS</span><strong id="stat-proposals">00</strong><small>À espera de avaliação</small></article>
+          <article class="stat-card"><span>DECISÕES</span><strong id="stat-decisions">00</strong><small>Registradas neste navegador</small></article>
+        </div>
+        <div class="section-head"><div><div class="eyebrow">COMECE POR AQUI</div><h2>Nova solicitação</h2></div></div>
+        <form id="request-form" class="request-card">
+          <label for="request-title">O que você quer desenvolver?</label>
+          <input id="request-title" maxlength="100" required placeholder="Ex.: Criar sistema de evolução de personagem">
+          <label for="request-detail">Explique o que precisa</label>
+          <textarea id="request-detail" rows="4" placeholder="Descreva o comportamento esperado, regras e detalhes importantes..."></textarea>
+          <div class="request-footer"><span>O Chefe de Orquestra deverá distribuir o trabalho entre os especialistas.</span><button class="primary-btn" type="submit">Enviar solicitação <b>↗</b></button></div>
+        </form>
+        <div class="notice"><span>ⓘ</span><p><b>Modo inicial:</b> este painel já permite organizar solicitações e decisões localmente. Os agentes ainda não executam tarefas com IA até a conexão segura com o Gemini.</p></div>
+      </section>
+
+      <section class="view" id="view-agents">
+        <div class="page-heading"><div class="eyebrow">EQUIPE ESPECIALIZADA</div><h1>Os 10 agentes.</h1><p>Cada agente tem uma responsabilidade clara e trabalha sob coordenação central.</p></div>
+        <div class="agent-grid" id="agent-grid"></div>
+      </section>
+
+      <section class="view" id="view-proposals">
+        <div class="page-heading"><div class="eyebrow">REVISÃO E APROVAÇÃO</div><h1>Propostas.</h1><p>Nada deve ser implementado sem passar pelo processo de aprovação definido.</p></div>
+        <div id="proposal-list" class="proposal-list"><div class="empty-state"><span>▤</span><h3>Nenhuma proposta por enquanto</h3><p>As propostas aparecerão aqui para sua avaliação.</p></div></div>
+      </section>
+
+      <section class="view" id="view-history">
+        <div class="page-heading"><div class="eyebrow">RASTREABILIDADE</div><h1>Histórico.</h1><p>Registro local das solicitações e decisões tomadas neste dispositivo.</p></div>
+        <div id="history-list" class="history-list"><div class="empty-state"><span>◷</span><h3>Histórico vazio</h3><p>Suas ações aparecerão aqui.</p></div></div>
+      </section>
+      <footer>DRAGON BALL VERSUS <span>·</span> STUDIO 2.0 <span class="footer-right">FEITO PARA EVOLUIR.</span></footer>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
