@@ -36,7 +36,7 @@ A chave da API deve ficar no Secret Manager, nunca no navegador, GitHub Pages ou
 5. Instale as dependências e publique:
    `cd functions && npm install && cd ..`
    `firebase deploy --only functions,firestore:rules`
-6. Copie a URL HTTPS da função `api` mostrada pelo Firebase. O endpoint de trabalho é essa URL seguida de `/api/agent-work`.
+6. Copie a URL HTTPS base da função `api` mostrada pelo Firebase (normalmente termina em `/api`). Cole essa URL base no campo Backend Gemini; o aplicativo acrescenta automaticamente `/api/agent-work` nas análises e `/health` no teste.
 7. No aplicativo → Configurações → Backend Gemini, cole a URL completa do endpoint e salve.
 8. Teste a conexão. Depois, faça login Google e envie uma análise.
 
