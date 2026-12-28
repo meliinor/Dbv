@@ -1,32 +1,73 @@
-const agents = [
-  ["Backend — Arquitetura","Estrutura de servidor, APIs, banco de dados e segurança.","BACKEND"],
-  ["Frontend — Interface","Construção das telas, componentes e experiência visual.","FRONTEND"],
-  ["Lógica de Programação","Algoritmos, estados, validações e integração entre módulos.","LÓGICA"],
-  ["Lógica de RPG","Progressão, atributos, combate, habilidades e sistemas de jogo.","SISTEMAS RPG"],
-  ["Regras do Criador","Preservar e validar as regras personalizadas definidas pelo jogador.","REGRAS"],
-  ["Design","Identidade visual, hierarquia, legibilidade e consistência da interface.","DESIGN"],
-  ["Computação","Desempenho, arquitetura computacional, compatibilidade e otimização.","COMPUTAÇÃO"],
-  ["Programação","Implementação, qualidade de código, testes e manutenção.","CÓDIGO"],
-  ["Frontend — Revisão","Revisão independente de interface, acessibilidade e responsividade.","FRONTEND QA"],
-  ["Backend — Revisão","Revisão independente de APIs, dados, permissões e segurança.","BACKEND QA"]
+const AGENTS=[
+["Backend — Arquitetura","Servidor, APIs, banco de dados, autenticação e segurança.","BACKEND"],
+["Frontend — Interface","Telas, componentes, usabilidade e experiência mobile.","FRONTEND"],
+["Lógica de Programação","Algoritmos, estados, validações e integrações.","LÓGICA"],
+["Lógica de RPG","Progressão, atributos, combate, habilidades e sistemas de jogo.","SISTEMAS RPG"],
+["Regras do Criador","Fidelidade às regras personalizadas e detecção de contradições.","REGRAS"],
+["Design","Identidade visual, hierarquia, legibilidade e consistência.","DESIGN"],
+["Computação","Desempenho, compatibilidade, arquitetura e otimização.","COMPUTAÇÃO"],
+["Programação","Implementação, qualidade, testes e manutenção.","CÓDIGO"],
+["Frontend — Revisão","Revisão independente de interface, acessibilidade e responsividade.","FRONTEND QA"],
+["Backend — Revisão","Revisão independente de APIs, dados, permissões e segurança.","BACKEND QA"]
 ];
-const $ = s => document.querySelector(s);
-const read = key => { try { return JSON.parse(localStorage.getItem(key)) || []; } catch { return []; } };
-let requests = read("dbv_requests"), history = read("dbv_history");
-function save(){localStorage.setItem("dbv_requests",JSON.stringify(requests));localStorage.setItem("dbv_history",JSON.stringify(history));render();}
-function log(message){history.unshift({message,date:new Date().toLocaleString("pt-BR")});}
-function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600);}
-function renderAgents(){$("#agent-grid").innerHTML=agents.map((a,i)=>'<article class="agent-card"><div class="agent-number">'+String(i+1).padStart(2,"0")+'</div><div><h3>'+a[0]+'</h3><p>'+a[1]+'</p><small>'+a[2]+'</small></div></article>').join("");}
-function render(){
- const pending=requests.filter(r=>r.status==="Pendente").length;
- $("#proposal-count").textContent=pending;$("#stat-proposals").textContent=String(pending).padStart(2,"0");$("#stat-decisions").textContent=String(history.length).padStart(2,"0");
- const list=$("#proposal-list");
- list.innerHTML=requests.length?requests.map(r=>'<article class="proposal-card"><small>'+r.date+' · SOLICITAÇÃO</small><h3>'+escapeHtml(r.title)+'</h3><p>'+escapeHtml(r.detail||"Sem detalhes adicionais.")+'</p><small>STATUS: '+r.status+'</small></article>').join(""):'<div class="empty-state"><span>▤</span><h3>Nenhuma proposta por enquanto</h3><p>As propostas aparecerão aqui para sua avaliação.</p></div>';
- $("#history-list").innerHTML=history.length?history.map(h=>'<article class="history-item"><small>'+h.date+'</small><p>'+escapeHtml(h.message)+'</p></article>').join(""):'<div class="empty-state"><span>◷</span><h3>Histórico vazio</h3><p>Suas ações aparecerão aqui.</p></div>';
-}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
-function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));$("#crumb-current").textContent=({overview:"VISÃO GERAL",agents:"EQUIPE DE AGENTES",proposals:"PROPOSTAS",history:"HISTÓRICO"})[name];}
+const DEFAULT_RULES=[
+"RPG textual: não criar experiência 3D, joystick ou mundo 3D como tela principal.",
+"Cada cena deve usar atributos do personagem, mesmo sem combate; ignorar atributos pode resultar em dano conforme a regra do RPG.",
+"As cenas devem respeitar o prazo de 24 horas definido pelo criador.",
+"HP nunca aumenta automaticamente por transformação, treino ou bônus.",
+"Bônus por rank: E +20%, D +30%, C +40%, B +50%, A +60%, S/SS +70%, U +80%.",
+"Bônus e buffs têm limite máximo de +80%, exceto HP, que não recebe aumento.",
+"ON: narrar apenas a tentativa de esquiva, sem determinar o resultado da ação do outro personagem.",
+"OFF: não há custo de Ki.",
+"Não controlar ações, falas, pensamentos ou resultados de NPCs e de outros jogadores.",
+"Preservar habilidades de raça separadas das habilidades personalizadas e títulos.",
+"Separar habilidades, transformações, estados e itens; não misturar categorias.",
+"Em cenas do Melinor: primeira pessoa; narração entre _ _; falas entre * *; português simples; sem gírias; começar e terminar com o nome do personagem quando o formato de cena exigir.",
+"Não revelar o Domínio dos Conceitos."
+];
+const $=s=>document.querySelector(s);
+const read=(k,f=[])=>{try{return JSON.parse(localStorage.getItem("dbv_"+k))??f}catch{return f}};
+const state={character:read("character",{}),scenes:read("scenes"),abilities:read("abilities"),forms:read("forms"),missions:read("missions"),rules:read("rules",DEFAULT_RULES.map((text,i)=>({id:"base"+i,text,base:true}))),proposals:read("proposals"),history:read("history"),activeAbilityTab:"race"};
+const save=(key,val)=>{state[key]=val;localStorage.setItem("dbv_"+key,JSON.stringify(val));};
+function log(message){state.history.unshift({message,date:new Date().toLocaleString("pt-BR")});save("history",state.history);}
+function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2500);}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function showView(name){document.querySelectorAll(".view").forEach(v=>v.classList.toggle("active",v.id==="view-"+name));document.querySelectorAll(".nav-item").forEach(v=>v.classList.toggle("active",v.dataset.view===name));$("#crumb-current").textContent=({overview:"VISÃO GERAL",character:"FICHA",scenes:"CENAS",abilities:"HABILIDADES",forms:"TRANSFORMAÇÕES",missions:"MISSÕES",rules:"REGRAS",agents:"AGENTES",proposals:"PROPOSTAS",history:"HISTÓRICO",settings:"CONFIGURAÇÕES"})[name]||name.toUpperCase();}
 document.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.view)));
-document.querySelectorAll("[data-goto]").forEach(b=>b.addEventListener("click",()=>showView(b.dataset.goto)));
-$("#request-form").addEventListener("submit",e=>{e.preventDefault();const title=$("#request-title").value.trim();if(!title)return;requests.unshift({id:Date.now(),title,detail:$("#request-detail").value.trim(),status:"Pendente",date:new Date().toLocaleString("pt-BR")});log("Nova solicitação registrada: "+title);save();e.target.reset();showView("proposals");toast("Solicitação registrada neste dispositivo.");});
-renderAgents();render();
+function renderAgents(){$("#agent-grid").innerHTML=AGENTS.map((a,i)=>'<article class="agent-card"><div class="agent-number">'+String(i+1).padStart(2,"0")+'</div><div><h3>'+a[0]+'</h3><p>'+a[1]+'</p><small>'+a[2]+'</small></div></article>').join("");}
+function renderRecords(key,target,empty,mapper){const el=$(target);const arr=state[key];el.innerHTML=arr.length?arr.map((item,i)=>'<article class="record-card"><div><h3>'+esc(mapper.title(item))+'</h3><p>'+esc(mapper.body(item))+'</p><small>'+esc(mapper.meta?mapper.meta(item):"")+'</small></div><div class="record-actions"><button class="mini-btn danger" data-delete="'+key+'" data-index="'+i+'">Excluir</button></div></article>').join(""):empty;}
+function render(){
+ $("#stat-scenes").textContent=String(state.scenes.length).padStart(2,"0");$("#stat-abilities").textContent=String(state.abilities.length).padStart(2,"0");$("#stat-proposals").textContent=String(state.proposals.filter(p=>p.status==="Pendente").length).padStart(2,"0");$("#stat-missions").textContent=String(state.missions.filter(m=>m.status==="Ativa").length).padStart(2,"0");$("#proposal-count").textContent=state.proposals.filter(p=>p.status==="Pendente").length;
+ renderRecords("scenes","#scene-list","<div class='empty-state'><h3>Nenhuma cena salva</h3><p>Suas cenas aparecerão aqui.</p></div>",{title:x=>x.title,body:x=>x.text,meta:x=>x.date});
+ renderRecords("abilities","#ability-list","<div class='empty-state'><h3>Nenhuma habilidade cadastrada</h3></div>",{title:x=>x.name,body:x=>x.desc,meta:x=>({race:"Habilidade de raça",custom:"Personalizada",titles:"Título"}[x.category])});
+ renderRecords("forms","#form-list","<div class='empty-state'><h3>Nenhuma transformação cadastrada</h3></div>",{title:x=>x.name,body:x=>x.desc,meta:x=>x.multiplier});
+ renderRecords("missions","#mission-list","<div class='empty-state'><h3>Nenhuma missão cadastrada</h3></div>",{title:x=>x.name,body:x=>x.desc,meta:x=>x.type+" · "+x.status+" · "+x.reward});
+ $("#rule-list").innerHTML=state.rules.map((r,i)=>'<article class="record-card"><div><h3>Regra '+(i+1)+(r.base?' · BASE':'')+'</h3><p>'+esc(r.text)+'</p></div><div class="record-actions">'+(!r.base?'<button class="mini-btn danger" data-delete="rules" data-index="'+i+'">Excluir</button>':'')+'</div></article>').join("");
+ $("#proposal-list").innerHTML=state.proposals.length?state.proposals.map((p,i)=>'<article class="proposal-card"><small>'+esc(p.date)+' · '+esc(p.source||"CHEFE DE ORQUESTRA")+'</small><h3>'+esc(p.title)+'</h3><p>'+esc(p.body)+'</p><small>STATUS: '+esc(p.status)+'</small>'+(p.status==="Pendente"?'<div class="proposal-actions"><button class="mini-btn" data-decision="Aprovada" data-index="'+i+'">Aprovar</button><button class="mini-btn danger" data-decision="Rejeitada" data-index="'+i+'">Rejeitar</button><button class="mini-btn" data-decision="Revisão solicitada" data-index="'+i+'">Pedir revisão</button></div>':'')+'</article>').join(""):'<div class="empty-state"><h3>Nenhuma proposta</h3><p>Peça uma análise na área de cenas ou envie uma tarefa aos agentes.</p></div>';
+ $("#history-list").innerHTML=state.history.length?state.history.map(h=>'<article class="history-item"><small>'+esc(h.date)+'</small><p>'+esc(h.message)+'</p></article>').join(""):'<div class="empty-state"><h3>Histórico vazio</h3></div>';
+}
+function loadCharacter(){const map={name:"char-name",race:"char-race",age:"char-age",rank:"char-rank",level:"char-level",xp:"char-xp",titles:"char-titles",money:"char-money",lore:"char-lore",speed:"stat-speed",physical:"stat-physical",ki:"stat-ki",defense:"stat-defense",kidef:"stat-kidef"};Object.entries(map).forEach(([k,id])=>$("#"+id).value=state.character[k]??"");}
+$("#save-character").addEventListener("click",()=>{const map={name:"char-name",race:"char-race",age:"char-age",rank:"char-rank",level:"char-level",xp:"char-xp",titles:"char-titles",money:"char-money",lore:"char-lore",speed:"stat-speed",physical:"stat-physical",ki:"stat-ki",defense:"stat-defense",kidef:"stat-kidef"};Object.entries(map).forEach(([k,id])=>state.character[k]=$("#"+id).value);save("character",state.character);log("Ficha do personagem atualizada.");toast("Ficha salva.");});
+$("#export-character").addEventListener("click",()=>download("ficha-personagem.json",state.character));
+$("#save-scene").addEventListener("click",()=>{const title=$("#scene-title").value.trim(),text=$("#scene-text").value.trim();if(!title||!text)return toast("Preencha o título e o texto.");state.scenes.unshift({id:Date.now(),title,text,date:new Date().toLocaleString("pt-BR")});save("scenes",state.scenes);log("Cena salva: "+title);$("#scene-title").value="";$("#scene-text").value="";render();toast("Cena salva sem sobrescrever outras.");});
+$("#add-ability").addEventListener("click",()=>{const name=$("#ability-name").value.trim(),desc=$("#ability-desc").value.trim(),category=$("#ability-category").value;if(!name)return toast("Informe o nome.");state.abilities.unshift({id:Date.now(),name,desc,category});save("abilities",state.abilities);log("Habilidade adicionada: "+name);$("#ability-name").value="";$("#ability-desc").value="";render();toast("Habilidade adicionada.");});
+$("#add-form").addEventListener("click",()=>{const name=$("#form-name").value.trim();if(!name)return toast("Informe o nome da transformação.");state.forms.unshift({id:Date.now(),name,multiplier:$("#form-multiplier").value,desc:$("#form-desc").value});save("forms",state.forms);log("Transformação adicionada: "+name);$("#form-name").value="";$("#form-multiplier").value="";$("#form-desc").value="";render();toast("Transformação adicionada.");});
+$("#add-mission").addEventListener("click",()=>{const name=$("#mission-name").value.trim();if(!name)return toast("Informe o nome da missão.");const type=$("#mission-type").value;if(type==="Diária"&&state.missions.some(m=>m.type==="Diária"&&m.name.toLowerCase()===name.toLowerCase()&&m.status==="Ativa"))return toast("Já existe uma missão diária ativa com esse nome.");state.missions.unshift({id:Date.now(),name,type,reward:$("#mission-reward").value,status:$("#mission-status").value,desc:$("#mission-desc").value});save("missions",state.missions);log("Missão criada: "+name);render();toast("Missão criada.");});
+$("#add-rule").addEventListener("click",()=>{const text=$("#new-rule").value.trim();if(!text)return toast("Escreva a regra.");state.rules.push({id:Date.now(),text,base:false});save("rules",state.rules);log("Nova regra adicionada.");$("#new-rule").value="";render();toast("Regra adicionada.");});
+document.addEventListener("click",e=>{const del=e.target.closest("[data-delete]");if(del){const key=del.dataset.delete,i=Number(del.dataset.index);if(key==="rules"&&state.rules[i]?.base)return;state[key].splice(i,1);save(key,state[key]);log("Registro removido de "+key+".");render();toast("Registro removido.");}const dec=e.target.closest("[data-decision]");if(dec){const p=state.proposals[Number(dec.dataset.index)];p.status=dec.dataset.decision;p.decidedAt=new Date().toLocaleString("pt-BR");save("proposals",state.proposals);log("Proposta '"+p.title+"' marcada como "+p.status+".");render();toast("Decisão registrada.");}});
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));$("#ability-category").value=b.dataset.tab;}));
+function download(filename,obj){const blob=new Blob([JSON.stringify(obj,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=filename;a.click();URL.revokeObjectURL(url);}
+function backup(){return {version:2,exportedAt:new Date().toISOString(),...state};}
+$("#export-backup").addEventListener("click",()=>download("dragon-ball-versus-backup.json",backup()));$("#export-all").addEventListener("click",()=>download("dragon-ball-versus-backup.json",backup()));
+$("#import-file").addEventListener("change",async e=>{const file=e.target.files[0];if(!file)return;try{const data=JSON.parse(await file.text());["character","scenes","abilities","forms","missions","rules","proposals","history"].forEach(k=>{if(data[k]!==undefined)save(k,data[k]);});loadCharacter();render();toast("Backup importado.");}catch{toast("Arquivo de backup inválido.");}e.target.value="";});
+$("#clear-local").addEventListener("click",()=>{if(!confirm("Apagar todos os dados salvos neste navegador? Exporte um backup antes, se necessário."))return;Object.keys(state).forEach(k=>{state[k]=k==="rules"?DEFAULT_RULES.map((text,i)=>({id:"base"+i,text,base:true})):k==="character"?{}:[];localStorage.removeItem("dbv_"+k);});Object.entries(state).forEach(([k,v])=>localStorage.setItem("dbv_"+k,JSON.stringify(v)));loadCharacter();render();toast("Dados locais apagados.");});
+const backendKey="dbv_backend_url";$("#backend-url").value=localStorage.getItem(backendKey)||"";$("#save-backend").addEventListener("click",()=>{const url=$("#backend-url").value.trim();if(url&&!/^https:\/\//i.test(url))return toast("Use uma URL HTTPS.");localStorage.setItem(backendKey,url);toast("Endereço do backend salvo.");});
+async function callAgents(task,details){const endpoint=localStorage.getItem(backendKey);if(!endpoint)return toast("Configure a URL do backend Gemini primeiro.");let token=null;if(window.firebase?.apps?.length&&firebase.auth().currentUser)token=await firebase.auth().currentUser.getIdToken();if(!token)return toast("Conecte o Firebase e entre com Google primeiro.");const btn=$("#ai-scene");if(btn){btn.disabled=true;btn.textContent="Consultando equipe...";}try{const res=await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:JSON.stringify({task,details,agents:AGENTS,character:state.character,rules:state.rules.map(r=>r.text),scenes:state.scenes.slice(0,5)})});const data=await res.json();if(!res.ok)throw new Error(data.error||"Falha no backend");state.proposals.unshift({id:Date.now(),title:task,body:data.proposal||JSON.stringify(data,null,2),source:"CHEFE DE ORQUESTRA · GEMINI",status:"Pendente",date:new Date().toLocaleString("pt-BR")});save("proposals",state.proposals);log("Os dez agentes analisaram: "+task);render();showView("proposals");toast("Parecer da equipe recebido. Aguarda sua aprovação.");}catch(err){toast("Erro na IA: "+err.message);}finally{if(btn){btn.disabled=false;btn.textContent="Solicitar análise aos agentes";}}}
+$("#ai-scene").addEventListener("click",()=>{const text=$("#scene-text").value.trim();if(!text)return toast("Escreva uma cena ou descreva a tarefa primeiro.");callAgents("Analisar e propor melhorias para a cena de RPG",text);});
+$("#test-backend").addEventListener("click",async()=>{const url=localStorage.getItem(backendKey);if(!url)return toast("Configure o backend primeiro.");try{const res=await fetch(url.replace(/\/$/,"")+"/health");const data=await res.json();toast(res.ok?"Backend respondeu: "+(data.status||"OK"):"Backend indisponível.");}catch{toast("Não foi possível alcançar o backend.");}});
+$("#connect-firebase").addEventListener("click",()=>{try{const config=JSON.parse($("#firebase-config").value);if(!firebase.apps.length)firebase.initializeApp(config);$("#firebase-status").textContent="Firebase inicializado: "+config.projectId;$("#ai-status").textContent="Firebase pronto · Gemini pendente";toast("Firebase conectado neste navegador.");localStorage.setItem("dbv_firebase_config",JSON.stringify(config));}catch(e){$("#firebase-status").textContent="Erro: "+e.message;toast("Configuração Firebase inválida.");}});
+const savedConfig=localStorage.getItem("dbv_firebase_config");if(savedConfig)$("#firebase-config").value=savedConfig;
+$("#firebase-login").addEventListener("click",async()=>{try{if(!firebase.apps.length)return toast("Conecte o Firebase primeiro.");const provider=new firebase.auth.GoogleAuthProvider();await firebase.auth().signInWithPopup(provider);$("#firebase-status").textContent="Conectado: "+firebase.auth().currentUser.email;toast("Login realizado.");}catch(e){toast("Falha no login: "+e.message);}});
+$("#firebase-logout").addEventListener("click",async()=>{if(firebase.apps.length)await firebase.auth().signOut();$("#firebase-status").textContent="Sessão encerrada.";toast("Você saiu.");});
+if(savedConfig){try{if(!firebase.apps.length)firebase.initializeApp(JSON.parse(savedConfig));firebase.auth().onAuthStateChanged(user=>{if(user)$("#firebase-status").textContent="Conectado: "+user.email;});}catch{}}
+renderAgents();loadCharacter();render();
