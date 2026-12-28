@@ -1,35 +1,35 @@
-# Dragon Ball Versus — Studio 2.0
+# Dragon Ball Versus — Text RPG Studio 2.0
 
 Nova base do RPG textual Dragon Ball Versus, separada do aplicativo anterior.
 
-## Visão atual
+## Módulos
+- Dashboard responsivo, pensado para celular.
+- Ficha de personagem com atributos editáveis.
+- Cenas com salvamento sem sobrescrever cenas anteriores.
+- Habilidades em categorias separadas: raça, personalizadas e títulos.
+- Transformações com multiplicadores, requisitos e efeitos.
+- Missões: temporada, diárias, história e treinamento.
+- Regras editáveis, com regras-base recuperadas das instruções do criador.
+- Dez agentes especialistas e Chefe de Orquestra.
+- Propostas com aprovação, rejeição e solicitação de revisão.
+- Histórico, exportação e importação de backup JSON.
+- Firebase Auth + Firestore para sincronização opcional.
+- Cloud Function autenticada para orquestração Gemini; chave guardada no Secret Manager.
 
-- Painel responsivo em português.
-- Dez agentes especializados, organizados sob o Chefe de Orquestra.
-- Fluxo inicial de registro de solicitações.
-- Histórico local de solicitações.
-- Área de propostas e revisão.
-- Nenhuma experiência 3D: o foco é o RPG textual.
+## Regras-base incorporadas
+- RPG exclusivamente textual, sem reintroduzir a experiência 3D.
+- Atributos devem ser considerados em toda cena.
+- Prazo de 24 horas para cenas, conforme regra informada.
+- HP não aumenta automaticamente.
+- Limite de bônus +80%, exceto HP.
+- Bônus por rank: E +20%, D +30%, C +40%, B +50%, A +60%, S/SS +70%, U +80%.
+- ON: narrar tentativa de esquiva sem determinar resultado alheio.
+- OFF: sem custo de Ki.
+- Não controlar ações, falas ou pensamentos de NPCs e outros jogadores.
+- Habilidades raciais, personalizadas e títulos permanecem separados.
+- Não revelar o Domínio dos Conceitos.
 
-## Estado técnico
+Confira `DEPLOY.md` para publicar a interface e ativar o backend.
 
-Esta primeira entrega é uma interface funcional de organização local. Ela **não** simula agentes reais e ainda não chama o Gemini.
-
-### Próximas etapas
-
-1. Definir e implementar o backend seguro.
-2. Conectar Gemini pelo servidor, sem expor a chave no navegador.
-3. Implementar o Chefe de Orquestra e a colaboração real entre os dez agentes.
-4. Criar propostas, revisões, aprovações e trilha de auditoria persistente.
-5. Implementar regras do RPG com base nas regras fornecidas pelo criador.
-6. Testar os fluxos antes de publicar.
-
-## Executar
-
-Abra `index.html` no navegador ou publique a raiz deste repositório com GitHub Pages.
-
-Os dados desta versão inicial ficam no armazenamento local do navegador e não sincronizam entre dispositivos.
-
-## Segurança
-
-Não coloque chaves de API no frontend. A integração Gemini deve ocorrer exclusivamente em ambiente de servidor.
+## Estado honesto da entrega
+A interface e o armazenamento local estão implementados no repositório. A sincronização Firebase depende de inserir a configuração Web e autenticar. A IA real depende de configurar a chave Gemini como segredo e publicar a Cloud Function. Nenhuma chave privada foi colocada no código.
