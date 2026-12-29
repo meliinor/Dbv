@@ -195,6 +195,60 @@ exports.api = onRequest({
       return res.status(200).json({ agents: profiles });
     }
 
+    if (req.method === "GET" && req.path === "/api/proposals") {
+      const snapshot = await db.collection("users").doc(decoded.uid).collection("proposals").orderBy("createdAt", "desc").limit(50).get();
+      const proposals = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+      return res.status(200).json({ proposals });
+    }
+
+    if (req.method === "POST" && req.path === "/api/proposal-decision") {
+      const body = req.body || {};
+      const proposalId = String(body.proposalId || "").trim();
+      const decision = String(body.decision || "").trim();
+      const comment = String(body.comment || "").trim().slice(0, 2000);
+      const allowed = ["Aprovada", "Rejeitada", "Revisão solicitada"];
+      if (!proposalId || !/^[A-Za-z0-9_-]{8,150}$/.test(proposalId) || !allowed.includes(decision)) {
+        return res.status(400).json({ error: "Decisão ou identificador de proposta inválido." });
+      }
+      const ref = db.collection("users").doc(decoded.uid).collection("proposals").doc(proposalId);
+      const result = await db.runTransaction(async tx => {
+        const snap = await tx.get(ref);
+        if (!snap.exists) {
+          const error = new Error("Proposta não encontrada.");
+          error.status = 404;
+          throw error;
+        }
+        if (snap.data().status !== "Pendente de aprovação") {
+          const error = new Error("Esta proposta já recebeu uma decisão.");
+          error.status = 409;
+          throw error;
+        }
+        const update = {
+          status: decision,
+          decisionComment: comment,
+          decidedAt: admin.firestore.FieldValue.serverTimestamp(),
+          decidedBy: decoded.uid
+        };
+        tx.update(ref, update);
+        return { id: proposalId, status: decision, decisionComment: comment };
+      });
+      return res.status(200).json({ proposal: result });
+    }
+
+    if (req.method === "POST" && req.path === "/api/agent-chat") {
+      const body = req.body || {};
+      const agentId = String(body.agentId || "").trim();
+      const agent = agentId === DIRECTOR.id ? DIRECTOR : AGENTS.find(item => item.id === agentId);
+      const task = String(body.task || "").trim().slice(0, 3000);
+      const details = String(body.details || "").trim().slice(0, 10000);
+      if (!agent || !task) return res.status(400).json({ error: "Selecione um agente válido e informe a mensagem." });
+      await consumeQuota(decoded.uid);
+      const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
+      const guidance = GUIDANCE[agent.id] || "Coordene os especialistas, faça perguntas quando faltar contexto e respeite as decisões do criador.";
+      const result = await generate(config, SYSTEM + " Você é " + agent.name + ". " + guidance + " Esta é uma conversa individual; não fale em nome dos outros agentes.", "MENSAGEM DO CRIADOR: " + task + "\nCONTEXTO ADICIONAL: " + details);
+      return res.status(200).json({ agentId, agent: agent.name, provider: config.provider, model: config.model, reply: result.text, usage: result.usage });
+    }
+
     if (req.method !== "POST" || req.path !== "/api/agent-work") {
       return res.status(404).json({ error: "Rota não encontrada." });
     }
