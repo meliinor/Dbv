@@ -235,6 +235,15 @@ exports.api = onRequest({
       return res.status(200).json({ proposal: result });
     }
 
+    if (req.method === "GET" && req.path === "/api/agent-chat") {
+      const agentId = String(req.query.agentId || "").trim();
+      const validAgent = agentId === DIRECTOR.id || AGENTS.some(item => item.id === agentId);
+      if (!validAgent) return res.status(400).json({ error: "Agente inválido." });
+      const snapshot = await db.collection("users").doc(decoded.uid).collection("agentConversations").doc(agentId).collection("messages").orderBy("createdAt", "desc").limit(40).get();
+      const messages = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })).reverse();
+      return res.status(200).json({ agentId, messages });
+    }
+
     if (req.method === "POST" && req.path === "/api/agent-chat") {
       const body = req.body || {};
       const agentId = String(body.agentId || "").trim();
@@ -246,6 +255,10 @@ exports.api = onRequest({
       const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
       const guidance = GUIDANCE[agent.id] || "Coordene os especialistas, faça perguntas quando faltar contexto e respeite as decisões do criador.";
       const result = await generate(config, SYSTEM + " Você é " + agent.name + ". " + guidance + " Esta é uma conversa individual; não fale em nome dos outros agentes.", "MENSAGEM DO CRIADOR: " + task + "\nCONTEXTO ADICIONAL: " + details);
+      const messages = db.collection("users").doc(decoded.uid).collection("agentConversations").doc(agentId).collection("messages");
+      const now = admin.firestore.FieldValue.serverTimestamp();
+      await messages.add({ role: "user", content: task, createdAt: now });
+      await messages.add({ role: "agent", content: result.text, provider: config.provider, model: config.model, usage: result.usage, createdAt: now });
       return res.status(200).json({ agentId, agent: agent.name, provider: config.provider, model: config.model, reply: result.text, usage: result.usage });
     }
 
