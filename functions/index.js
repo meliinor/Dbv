@@ -113,12 +113,22 @@ async function generate(config, system, prompt) {
 
 const SYSTEM = "Você integra a equipe técnica do Dragon Ball Versus, um RPG exclusivamente textual. Seja objetivo e rigoroso. Nunca invente regras do criador. Diferencie fatos, hipóteses e sugestões.";
 
+async function loadAgentMemories(uid, agentId) {
+  const snapshot = await db.collection("users").doc(uid).collection("memories").orderBy("createdAt", "desc").limit(100).get();
+  return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
+    .filter(memory => memory.scope === "shared" || memory.agentId === agentId)
+    .slice(0, 30)
+    .map(memory => "[" + memory.title + "] " + memory.content)
+    .join("\n")
+    .slice(0, 9000);
+}
+
 async function runAgent(agent) {
   const config = resolveAgentConfig(agent);
   const prompt = "TAREFA: " + agent.task + "\nDETALHES: " + agent.details +
     "\nFICHA: " + agent.character + "\nREGRAS OBRIGATÓRIAS:\n" +
     agent.rules.map((r, i) => (i + 1) + ". " + r).join("\n") +
-    "\nSUA FUNÇÃO: " + GUIDANCE[agent.id] +
+    "\nMEMÓRIA PERSISTENTE AUTORIZADA:\n" + (agent.memories || "Nenhuma memória cadastrada.") +\n    "\nSUA FUNÇÃO: " + GUIDANCE[agent.id] +
     "\nEntregue diagnóstico, riscos, proposta concreta e decisões pendentes. Não execute nem declare nada aprovado.";
   const result = await generate(config, SYSTEM, prompt);
   return {
@@ -195,6 +205,36 @@ exports.api = onRequest({
       return res.status(200).json({ agents: profiles });
     }
 
+    if (req.method === "GET" && req.path === "/api/memories") {
+      const snapshot = await db.collection("users").doc(decoded.uid).collection("memories").orderBy("createdAt", "desc").limit(100).get();
+      return res.status(200).json({ memories: snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })) });
+    }
+
+    if (req.method === "POST" && req.path === "/api/memories") {
+      const body = req.body || {};
+      const agentId = String(body.agentId || "shared").trim();
+      const validAgent = agentId === "shared" || agentId === DIRECTOR.id || AGENTS.some(item => item.id === agentId);
+      const title = String(body.title || "").trim().slice(0, 120);
+      const content = String(body.content || "").trim().slice(0, 5000);
+      if (!validAgent || !title || !content) return res.status(400).json({ error: "Informe um agente válido, título e conteúdo." });
+      const ref = await db.collection("users").doc(decoded.uid).collection("memories").add({
+        agentId: agentId === "shared" ? null : agentId,
+        scope: agentId === "shared" ? "shared" : "agent",
+        title, content, source: "creator", createdAt: admin.firestore.FieldValue.serverTimestamp()
+      });
+      return res.status(201).json({ memory: { id: ref.id, agentId: agentId === "shared" ? null : agentId, scope: agentId === "shared" ? "shared" : "agent", title, content } });
+    }
+
+    if (req.method === "DELETE" && req.path.startsWith("/api/memories/")) {
+      const memoryId = req.path.slice("/api/memories/".length);
+      if (!/^[A-Za-z0-9_-]{8,150}$/.test(memoryId)) return res.status(400).json({ error: "Identificador de memória inválido." });
+      const ref = db.collection("users").doc(decoded.uid).collection("memories").doc(memoryId);
+      const snap = await ref.get();
+      if (!snap.exists) return res.status(404).json({ error: "Memória não encontrada." });
+      await ref.delete();
+      return res.status(200).json({ deleted: true, id: memoryId });
+    }
+
     if (req.method === "GET" && req.path === "/api/proposals") {
       const snapshot = await db.collection("users").doc(decoded.uid).collection("proposals").orderBy("createdAt", "desc").limit(50).get();
       const proposals = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
@@ -252,9 +292,9 @@ exports.api = onRequest({
       const details = String(body.details || "").trim().slice(0, 10000);
       if (!agent || !task) return res.status(400).json({ error: "Selecione um agente válido e informe a mensagem." });
       await consumeQuota(decoded.uid);
-      const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
+      const memories = await loadAgentMemories(decoded.uid, agentId);\n      const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
       const guidance = GUIDANCE[agent.id] || "Coordene os especialistas, faça perguntas quando faltar contexto e respeite as decisões do criador.";
-      const result = await generate(config, SYSTEM + " Você é " + agent.name + ". " + guidance + " Esta é uma conversa individual; não fale em nome dos outros agentes.", "MENSAGEM DO CRIADOR: " + task + "\nCONTEXTO ADICIONAL: " + details);
+      const result = await generate(config, SYSTEM + " Você é " + agent.name + ". " + guidance + " Esta é uma conversa individual; não fale em nome dos outros agentes.\nMEMÓRIA PERSISTENTE AUTORIZADA:\n" + (memories || "Nenhuma memória cadastrada."), "MENSAGEM DO CRIADOR: " + task + "\nCONTEXTO ADICIONAL: " + details);
       const messages = db.collection("users").doc(decoded.uid).collection("agentConversations").doc(agentId).collection("messages");
       const now = admin.firestore.FieldValue.serverTimestamp();
       await messages.add({ role: "user", content: task, createdAt: now });
@@ -275,7 +315,7 @@ exports.api = onRequest({
     const rules = Array.isArray(body.rules) ? body.rules.slice(0, 40).map(x => String(x).slice(0, 1200)) : [];
     const character = body.character && typeof body.character === "object" ? JSON.stringify(body.character).slice(0, 5000) : "{}";
     const taskContext = { task, details, rules, character };
-    const settled = await Promise.allSettled(AGENTS.map(agent => runAgent({ ...agent, ...taskContext })));
+    const settled = await Promise.allSettled(AGENTS.map(async agent => runAgent({ ...agent, ...taskContext, memories: await loadAgentMemories(decoded.uid, agent.id) })));
     const agentResults = settled.map((item, index) => item.status === "fulfilled"
       ? item.value
       : {
