@@ -4,6 +4,8 @@ on:
     paths:
       - "cloudflare/**"
       - ".github/workflows/cloudflare-ci.yml"
+      - "app.js"
+      - "index.html"
   push:
     branches: [cloudflare-workers-migration]
     paths:
@@ -23,6 +25,8 @@ jobs:
       - name: Validate Worker syntax
         working-directory: cloudflare
         run: node --check worker.js
+      - name: Validate frontend syntax
+        run: node --check app.js
       - name: Validate Wrangler configuration
         working-directory: cloudflare
         run: npx wrangler deploy --dry-run
