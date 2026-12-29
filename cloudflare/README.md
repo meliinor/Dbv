@@ -7,11 +7,11 @@ Backend alternativo para substituir Firebase Cloud Functions. Mantém Firebase A
 Este código está na branch `cloudflare-workers-migration`, separado da versão principal. Só deve ser integrado após validação e configuração do Worker.
 
 ## Configuração no painel Cloudflare
-1. Crie um Worker chamado `dragon-ball-versus-api` e conecte este repositório/branch, ou publique com Wrangler.
+1. Crie um Worker chamado `dbv` e conecte este repositório/branch, ou publique com Wrangler.
 2. Crie um namespace em Workers & Pages → KV, por exemplo `DBV_LIMITS`, e adicione o binding com o nome exato `DBV_LIMITS` nas configurações do Worker. Sem esse binding, as rotas de IA ficam bloqueadas por segurança.
 3. Defina os secrets `GEMINI_API_KEY` e `OPENAI_API_KEY` (adicione apenas os provedores que pretende usar).
 4. Confirme a variável `FIREBASE_PROJECT_ID=dbv-c85a4`.
-5. Publique e copie a URL `https://dragon-ball-versus-api.<sua-conta>.workers.dev`.
+5. Publique e copie a URL `https://dbv.<sua-conta>.workers.dev`.
 6. No DBV, em Configurações, cole essa URL no campo Backend e teste `/health`.
 
 ## Segurança e limites
