@@ -2,7 +2,7 @@
 
 Todos os documentos privados ficam sob users/{uid}. Nenhuma rota aceita uid arbitrário do cliente; o backend deriva uid do Firebase ID token.
 
-- agentProfiles/{agentId}: preferências não secretas, provider/modelo, voz e limites.
+- agentProfiles/{agentId}: preferências não secretas, provider/modelo/temperatura individual e metadados de voz.\n- agentConversations/{agentId}/messages/{messageId}: histórico individual do criador e do agente, com provider/modelo e timestamp.
 - conversations/{conversationId}: tipo (direct/group/voice), participantes, timestamps e estado.
 - conversations/{conversationId}/messages/{messageId}: autor, conteúdo, canal, metadados e timestamp.
 - memories/{memoryId}: escopo, texto, tags, origem, confiança, criado/atualizado e expiração opcional.
