@@ -128,7 +128,8 @@ async function runAgent(agent) {
   const prompt = "TAREFA: " + agent.task + "\nDETALHES: " + agent.details +
     "\nFICHA: " + agent.character + "\nREGRAS OBRIGATÓRIAS:\n" +
     agent.rules.map((r, i) => (i + 1) + ". " + r).join("\n") +
-    "\nMEMÓRIA PERSISTENTE AUTORIZADA:\n" + (agent.memories || "Nenhuma memória cadastrada.") +\n    "\nSUA FUNÇÃO: " + GUIDANCE[agent.id] +
+    "\nMEMÓRIA PERSISTENTE AUTORIZADA:\n" + (agent.memories || "Nenhuma memória cadastrada.") +
+    "\nSUA FUNÇÃO: " + GUIDANCE[agent.id] +
     "\nEntregue diagnóstico, riscos, proposta concreta e decisões pendentes. Não execute nem declare nada aprovado.";
   const result = await generate(config, SYSTEM, prompt);
   return {
@@ -292,7 +293,8 @@ exports.api = onRequest({
       const details = String(body.details || "").trim().slice(0, 10000);
       if (!agent || !task) return res.status(400).json({ error: "Selecione um agente válido e informe a mensagem." });
       await consumeQuota(decoded.uid);
-      const memories = await loadAgentMemories(decoded.uid, agentId);\n      const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
+      const memories = await loadAgentMemories(decoded.uid, agentId);
+      const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
       const guidance = GUIDANCE[agent.id] || "Coordene os especialistas, faça perguntas quando faltar contexto e respeite as decisões do criador.";
       const result = await generate(config, SYSTEM + " Você é " + agent.name + ". " + guidance + " Esta é uma conversa individual; não fale em nome dos outros agentes.\nMEMÓRIA PERSISTENTE AUTORIZADA:\n" + (memories || "Nenhuma memória cadastrada."), "MENSAGEM DO CRIADOR: " + task + "\nCONTEXTO ADICIONAL: " + details);
       const messages = db.collection("users").doc(decoded.uid).collection("agentConversations").doc(agentId).collection("messages");
