@@ -14,6 +14,10 @@ Este código está na branch `cloudflare-workers-migration`, separado da versão
 5. Publique e copie a URL `https://dbv.<sua-conta>.workers.dev`.
 6. No DBV, em Configurações, cole essa URL no campo Backend e teste `/health`.
 
+## Firestore
+
+Antes de usar a memória e as propostas, publique as regras do arquivo `firestore.rules` no Firebase Console: Firestore Database → Rules → colar o conteúdo do arquivo → Publish. Elas restringem cada usuário aos próprios documentos em `users/{uid}`. O Worker usa o token Firebase do usuário; não usa uma chave administrativa.
+
 ## Segurança e limites
 - Não coloque chaves de IA no frontend nem no GitHub.
 - O Worker valida os Firebase ID tokens com as chaves públicas do Firebase Auth.
