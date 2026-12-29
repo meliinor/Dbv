@@ -36,7 +36,6 @@ function resolveAgentConfig(agent, env = process.env) {
     ...agent,
     provider: env[prefix + "_PROVIDER"] || DEFAULTS.provider,
     model: env[prefix + "_MODEL"] || DEFAULTS.model,
-    secretRef: env[prefix + "_SECRET_NAME"] || "GEMINI_API_KEY",
     temperature: Number(env[prefix + "_TEMPERATURE"] || DEFAULTS.temperature),
     maxOutputTokens: Number(env[prefix + "_MAX_OUTPUT_TOKENS"] || DEFAULTS.maxOutputTokens),
     timeoutMs: Number(env[prefix + "_TIMEOUT_MS"] || DEFAULTS.timeoutMs),
