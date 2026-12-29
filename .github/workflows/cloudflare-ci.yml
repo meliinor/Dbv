@@ -10,7 +10,7 @@ on:
       - "app.js"
       - "index.html"
   push:
-    branches: [cloudflare-workers-migration]
+    branches: [main, cloudflare-workers-migration]
     paths:
       - "cloudflare/**"
       - "wrangler.toml"
