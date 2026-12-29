@@ -8,7 +8,6 @@ const db = admin.firestore();
 const SECRETS = {
   GEMINI_API_KEY: defineSecret("GEMINI_API_KEY"),
   OPENAI_API_KEY: defineSecret("OPENAI_API_KEY"),
-  ANTHROPIC_API_KEY: defineSecret("ANTHROPIC_API_KEY")
 };
 const ORIGIN = "https://meliinor.github.io";
 const DIRECTOR_ENV = "AGENT_DIRECTOR";
@@ -24,7 +23,7 @@ const GUIDANCE = {
   "creative-director": "Proponha experiências, missões e sistemas coerentes com a identidade Dragon Ball Versus.",
   monitor: "Avalie saúde, falhas, custos, limites e alertas operacionais."
 };
-const PROVIDER_SECRET = { gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY" };
+const PROVIDER_SECRET = { gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY" };
 
 function providerIsReady(provider) {
   try { return Boolean(providerKey(provider)); } catch { return false; }
@@ -86,32 +85,9 @@ async function callOpenAI(config, system, prompt) {
   return { text: data.choices?.[0]?.message?.content || "Sem resposta textual.", usage: data.usage || null };
 }
 
-async function callAnthropic(config, system, prompt) {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "x-api-key": providerKey("anthropic"),
-      "anthropic-version": "2023-06-01"
-    },
-    signal: AbortSignal.timeout(config.timeoutMs),
-    body: JSON.stringify({
-      model: config.model,
-      max_tokens: config.maxOutputTokens,
-      temperature: config.temperature,
-      system,
-      messages: [{ role: "user", content: prompt }]
-    })
-  });
-  const data = await response.json();
-  if (!response.ok) throw new Error(data.error?.message || "Anthropic HTTP " + response.status);
-  return { text: data.content?.filter(p => p.type === "text").map(p => p.text).join("\n") || "Sem resposta textual.", usage: data.usage || null };
-}
-
 async function generate(config, system, prompt) {
   if (config.provider === "gemini") return callGemini(config, system, prompt);
   if (config.provider === "openai") return callOpenAI(config, system, prompt);
-  if (config.provider === "anthropic") return callAnthropic(config, system, prompt);
   throw new Error("Provider não implementado: " + config.provider);
 }
 
