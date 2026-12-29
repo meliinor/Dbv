@@ -1,0 +1,8 @@
+name = "dragon-ball-versus-api"
+main = "worker.js"
+compatibility_date = "2026-12-29"
+workers_dev = true
+
+[vars]
+FIREBASE_PROJECT_ID = "dbv-c85a4"
+GEMINI_MODEL = "gemini-2.5-flash"
