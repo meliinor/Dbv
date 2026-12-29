@@ -135,8 +135,8 @@ async function loadAgentMemories(uid, agentId) {
     .slice(0, 9000);
 }
 
-async function runAgent(agent) {
-  const config = resolveAgentConfig(agent);
+async function runAgent(agent, uid) {
+  const config = await getAgentConfig(uid, agent);
   const prompt = "TAREFA: " + agent.task + "\nDETALHES: " + agent.details +
     "\nFICHA: " + agent.character + "\nREGRAS OBRIGATÓRIAS:\n" +
     agent.rules.map((r, i) => (i + 1) + ". " + r).join("\n") +
