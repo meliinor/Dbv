@@ -22,11 +22,9 @@ jobs:
         with:
           node-version: 22
       - name: Install Worker dependencies
-        working-directory: cloudflare
         run: npm install
       - name: Validate Worker syntax
-        working-directory: cloudflare
-        run: node --check worker.js
+        run: node --check cloudflare/worker.js
       - name: Validate frontend syntax
         run: node --check app.js
       - name: Validate Worker service name
@@ -34,5 +32,4 @@ jobs:
         run: grep -q '^name = "dbv"
  wrangler.toml
       - name: Validate Wrangler configuration
-        working-directory: cloudflare
-        run: npx wrangler deploy --dry-run
+        run: npx wrangler deploy --dry-run --config wrangler.toml
