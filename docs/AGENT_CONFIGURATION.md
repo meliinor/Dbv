@@ -65,3 +65,6 @@ Depois de configurar secrets e dotenv no ambiente correto:
 5. Executar tarefa pequena e conferir os provedores/modelos exibidos nos relatórios.
 
 O painel web precisa estar autenticado no Firebase e usar a URL base da Cloud Function. Não habilite publicação automática em produção antes de validar custos, cotas e rollback.
+
+## Ajuste pelo painel
+Depois de publicar o backend e autenticar no Firebase, a tela Equipe de agentes permite escolher cada agente e salvar provider, model e temperature (0–2). Essas preferências ficam em users/{uid}/agentProfiles e sobrescrevem os defaults de ambiente somente para aquele usuário. A chave do provedor continua no Secret Manager e nunca é enviada ao navegador. O painel também indica o provedor/modelo em uso; para validar a chave e o modelo, envie uma mensagem de teste ao agente individual.
