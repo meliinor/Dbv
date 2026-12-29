@@ -1,22 +1,23 @@
 // Server-side registry. Never expose secret references or provider credentials to the browser.
 const AGENTS = [
-  { id: "programmer", name: "Programador", role: "Implementação, refatoração e manutenção de código.", env: "AGENT_PROGRAMMER", voiceId: "dbv-voice-programmer" },
-  { id: "designer", name: "Designer", role: "Interface, hierarquia visual e experiência mobile.", env: "AGENT_DESIGNER", voiceId: "dbv-voice-designer" },
-  { id: "rpg-specialist", name: "Especialista RPG", role: "Regras, ficha, habilidades, transformações e equilíbrio.", env: "AGENT_RPG", voiceId: "dbv-voice-rpg" },
-  { id: "bug-investigator", name: "Investigador de bugs", role: "Reprodução, evidências e causa-raiz.", env: "AGENT_BUGS", voiceId: "dbv-voice-bugs" },
-  { id: "qa", name: "QA", role: "Testes automatizados, regressões e compatibilidade.", env: "AGENT_QA", voiceId: "dbv-voice-qa" },
-  { id: "data-engineer", name: "Engenheiro de dados", role: "Persistência, migrações, backup e integridade.", env: "AGENT_DATA", voiceId: "dbv-voice-data" },
-  { id: "intelligence-analyst", name: "Analista de inteligência", role: "Pesquisa técnica e comparação de soluções.", env: "AGENT_ANALYST", voiceId: "dbv-voice-analyst" },
-  { id: "security", name: "Especialista em segurança", role: "Autenticação, autorização, ameaças e segredos.", env: "AGENT_SECURITY", voiceId: "dbv-voice-security" },
-  { id: "creative-director", name: "Diretor criativo", role: "Missões, conteúdo, narrativa e sistemas.", env: "AGENT_CREATIVE", voiceId: "dbv-voice-creative" },
-  { id: "monitor", name: "Monitor", role: "Saúde, custos, erros e tarefas preventivas.", env: "AGENT_MONITOR", voiceId: "dbv-voice-monitor" }
+  { id: "programmer", name: "Programador", role: "Implementação, refatoração e manutenção de código.", env: "AGENT_PROGRAMMER", voiceEnv: "VOICE_PROGRAMMER", voiceId: "dbv-voice-programmer" },
+  { id: "designer", name: "Designer", role: "Interface, hierarquia visual e experiência mobile.", env: "AGENT_DESIGNER", voiceEnv: "VOICE_DESIGNER", voiceId: "dbv-voice-designer" },
+  { id: "rpg-specialist", name: "Especialista RPG", role: "Regras, ficha, habilidades, transformações e equilíbrio.", env: "AGENT_RPG", voiceEnv: "VOICE_RPG", voiceId: "dbv-voice-rpg" },
+  { id: "bug-investigator", name: "Investigador de bugs", role: "Reprodução, causa-raiz e evidências.", env: "AGENT_BUGS", voiceEnv: "VOICE_BUGS", voiceId: "dbv-voice-bugs" },
+  { id: "qa", name: "QA", role: "Testes automatizados, regressões e compatibilidade.", env: "AGENT_QA", voiceEnv: "VOICE_QA", voiceId: "dbv-voice-qa" },
+  { id: "data-engineer", name: "Engenheiro de dados", role: "Persistência, migrações, backup e integridade.", env: "AGENT_DATA", voiceEnv: "VOICE_DATA", voiceId: "dbv-voice-data" },
+  { id: "intelligence-analyst", name: "Analista de inteligência", role: "Pesquisa técnica e comparação de soluções.", env: "AGENT_ANALYST", voiceEnv: "VOICE_ANALYST", voiceId: "dbv-voice-analyst" },
+  { id: "security", name: "Especialista em segurança", role: "Autenticação, autorização, ameaças e segredos.", env: "AGENT_SECURITY", voiceEnv: "VOICE_SECURITY", voiceId: "dbv-voice-security" },
+  { id: "creative-director", name: "Diretor criativo", role: "Missões, conteúdo, narrativa e sistemas.", env: "AGENT_CREATIVE", voiceEnv: "VOICE_CREATIVE", voiceId: "dbv-voice-creative" },
+  { id: "monitor", name: "Monitor", role: "Saúde, custos, erros e tarefas preventivas.", env: "AGENT_MONITOR", voiceEnv: "VOICE_MONITOR", voiceId: "dbv-voice-monitor" }
 ];
 
 const DIRECTOR = {
   id: "supreme-director",
   name: "Diretor Supremo",
   role: "Orquestra os dez especialistas, arbitra divergências e controla aprovações.",
-  voiceId: "dbv-voice-director"
+  voiceId: "dbv-voice-director",
+  voiceEnv: "VOICE_DIRECTOR"
 };
 
 const DEFAULTS = {
@@ -44,7 +45,10 @@ function resolveAgentConfig(agent, env = process.env) {
   };
 }
 
-function publicAgentProfile(agent, config) {
+function publicAgentProfile(agent, config, env = process.env) {
+  const voicePrefix = agent.voiceEnv || "VOICE_DIRECTOR";
+  const voiceProvider = env[voicePrefix + "_PROVIDER"] || null;
+  const voiceId = env[voicePrefix + "_ID"] || null;
   return {
     id: agent.id,
     name: agent.name,
@@ -54,7 +58,13 @@ function publicAgentProfile(agent, config) {
     temperature: config.temperature,
     maxOutputTokens: config.maxOutputTokens,
     timeoutMs: config.timeoutMs,
-    voice: { profileId: agent.voiceId, provider: null, voiceId: null, language: "pt-BR", configured: false }
+    voice: {
+      profileId: agent.voiceId,
+      provider: voiceProvider,
+      voiceId,
+      language: env[voicePrefix + "_LANGUAGE"] || "pt-BR",
+      configured: Boolean(voiceProvider && voiceId)
+    }
   };
 }
 
