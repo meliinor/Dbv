@@ -11,6 +11,8 @@ on:
     paths:
       - "cloudflare/**"
       - ".github/workflows/cloudflare-ci.yml"
+      - "app.js"
+      - "index.html"
 jobs:
   validate-worker:
     runs-on: ubuntu-latest
