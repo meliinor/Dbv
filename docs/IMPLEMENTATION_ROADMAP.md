@@ -4,10 +4,10 @@
 - [x] Confirmar branch principal e permissões.
 - [x] Auditar estrutura, instruções dos agentes, frontend, Cloud Function e Pages.
 - [x] Identificar o que existe e o que ainda falta.
-- [ ] Criar testes de caracterização do RPG Studio e backup antes de refatorar.
+- [x] Criar testes de caracterização do registry e validar sintaxe do frontend/backend no CI.\n- [ ] Criar testes de caracterização do RPG Studio e backup antes de refatorar.
 - [ ] Confirmar faturamento Firebase antes de ativar serviços pagos.
 
-## Fase 1 — Fundação do Headquarters
+## Progresso da branch ai-hq-foundation\n- Painel de perfis dos onze agentes conectado ao endpoint autenticado.\n- Conversa individual com qualquer especialista ou Diretor Supremo, usando seu provider/modelo individual.\n- Caixa de propostas sincronizada com Firestore, com decisão persistente de aprovar, rejeitar ou pedir revisão.\n- CI valida sintaxe do frontend e backend e executa testes do registry.\n- Ainda não existe histórico persistente de chat individual, memória de longo prazo ou execução de código aprovada.\n\n## Fase 1 — Fundação do Headquarters
 Separar navegação RPG / AI Headquarters; criar registry dos dez agentes + Diretor; perfis individuais, estado, provider/modelo, limites e ferramentas; APIs autenticadas; persistência e auditoria.
 Critério: painel mobile lista os onze perfis e permite editar preferências sem quebrar cenas/fichas.
 
