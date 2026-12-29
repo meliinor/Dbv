@@ -113,6 +113,18 @@ async function generate(config, system, prompt) {
 
 const SYSTEM = "Você integra a equipe técnica do Dragon Ball Versus, um RPG exclusivamente textual. Seja objetivo e rigoroso. Nunca invente regras do criador. Diferencie fatos, hipóteses e sugestões.";
 
+async function getAgentConfig(uid, agent) {
+  const base = resolveAgentConfig(agent);
+  const snapshot = await db.collection("users").doc(uid).collection("agentProfiles").doc(agent.id).get();
+  if (!snapshot.exists) return base;
+  const saved = snapshot.data();
+  const providers = ["gemini", "openai", "anthropic"];
+  const provider = providers.includes(saved.provider) ? saved.provider : base.provider;
+  const model = typeof saved.model === "string" && saved.model.trim() ? saved.model.trim().slice(0, 120) : base.model;
+  const temperature = Number.isFinite(Number(saved.temperature)) && Number(saved.temperature) >= 0 && Number(saved.temperature) <= 2 ? Number(saved.temperature) : base.temperature;
+  return { ...base, provider, model, temperature };
+}
+
 async function loadAgentMemories(uid, agentId) {
   const snapshot = await db.collection("users").doc(uid).collection("memories").orderBy("createdAt", "desc").limit(100).get();
   return snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }))
@@ -197,13 +209,26 @@ exports.api = onRequest({
   try {
     const decoded = await authenticate(req);
     if (req.method === "GET" && req.path === "/api/agents") {
-      const profiles = AGENTS.map(agent => {
-        const config = resolveAgentConfig(agent);
-        return publicAgentProfile(agent, config);
-      });
-      const directorConfig = resolveAgentConfig({ ...DIRECTOR, env: DIRECTOR_ENV });
-      profiles.push(publicAgentProfile(DIRECTOR, directorConfig));
+      const profiles = await Promise.all(AGENTS.map(async agent => publicAgentProfile(agent, await getAgentConfig(decoded.uid, agent))));
+      const director = { ...DIRECTOR, env: DIRECTOR_ENV };
+      profiles.push(publicAgentProfile(DIRECTOR, await getAgentConfig(decoded.uid, director)));
       return res.status(200).json({ agents: profiles });
+    }
+
+    if (req.method === "POST" && req.path === "/api/agent-config") {
+      const body = req.body || {};
+      const agentId = String(body.agentId || "").trim();
+      const agent = agentId === DIRECTOR.id ? { ...DIRECTOR, env: DIRECTOR_ENV } : AGENTS.find(item => item.id === agentId);
+      const provider = String(body.provider || "").trim();
+      const model = String(body.model || "").trim().slice(0, 120);
+      const temperature = Number(body.temperature);
+      if (!agent || !["gemini", "openai", "anthropic"].includes(provider) || !model || !Number.isFinite(temperature) || temperature < 0 || temperature > 2) {
+        return res.status(400).json({ error: "Configuração inválida. Confira agente, provedor, modelo e temperatura entre 0 e 2." });
+      }
+      await db.collection("users").doc(decoded.uid).collection("agentProfiles").doc(agentId).set({
+        provider, model, temperature, updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      return res.status(200).json({ saved: true, agentId, provider, model, temperature });
     }
 
     if (req.method === "GET" && req.path === "/api/memories") {
@@ -294,7 +319,7 @@ exports.api = onRequest({
       if (!agent || !task) return res.status(400).json({ error: "Selecione um agente válido e informe a mensagem." });
       await consumeQuota(decoded.uid);
       const memories = await loadAgentMemories(decoded.uid, agentId);
-      const config = resolveAgentConfig({ ...agent, env: agent.env || DIRECTOR_ENV });
+      const config = await getAgentConfig(decoded.uid, { ...agent, env: agent.env || DIRECTOR_ENV });
       const guidance = GUIDANCE[agent.id] || "Coordene os especialistas, faça perguntas quando faltar contexto e respeite as decisões do criador.";
       const result = await generate(config, SYSTEM + " Você é " + agent.name + ". " + guidance + " Esta é uma conversa individual; não fale em nome dos outros agentes.\nMEMÓRIA PERSISTENTE AUTORIZADA:\n" + (memories || "Nenhuma memória cadastrada."), "MENSAGEM DO CRIADOR: " + task + "\nCONTEXTO ADICIONAL: " + details);
       const messages = db.collection("users").doc(decoded.uid).collection("agentConversations").doc(agentId).collection("messages");
@@ -317,7 +342,7 @@ exports.api = onRequest({
     const rules = Array.isArray(body.rules) ? body.rules.slice(0, 40).map(x => String(x).slice(0, 1200)) : [];
     const character = body.character && typeof body.character === "object" ? JSON.stringify(body.character).slice(0, 5000) : "{}";
     const taskContext = { task, details, rules, character };
-    const settled = await Promise.allSettled(AGENTS.map(async agent => runAgent({ ...agent, ...taskContext, memories: await loadAgentMemories(decoded.uid, agent.id) })));
+    const settled = await Promise.allSettled(AGENTS.map(async agent => runAgent({ ...agent, ...taskContext, memories: await loadAgentMemories(decoded.uid, agent.id) }, decoded.uid)));
     const agentResults = settled.map((item, index) => item.status === "fulfilled"
       ? item.value
       : {
@@ -330,7 +355,7 @@ exports.api = onRequest({
           usage: null
         });
 
-    const directorConfig = resolveAgentConfig({ ...DIRECTOR, env: DIRECTOR_ENV });
+    const directorConfig = await getAgentConfig(decoded.uid, { ...DIRECTOR, env: DIRECTOR_ENV });
     const directorPrompt = "Você é o DIRETOR SUPREMO do Dragon Ball Versus. Consolide os relatórios disponíveis. Não implemente, não aprove e não invente fatos. Informe quais agentes falharam. Priorize regras explícitas do criador.\nTAREFA: " +
       task + "\nDETALHES: " + details + "\nRELATÓRIOS:\n" +
       agentResults.map(a => "AGENTE: " + a.agent + " [" + a.status + "]\n" + a.report).join("\n\n") +
