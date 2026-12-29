@@ -31,6 +31,8 @@ jobs:
         run: npm install
       - name: Validate Worker syntax
         run: node --check cloudflare/worker.js
+      - name: Validate patch whitespace
+        run: git diff --check
       - name: Validate frontend syntax
         run: node --check app.js
       - name: Validate Worker service name
