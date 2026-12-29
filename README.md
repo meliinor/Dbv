@@ -33,3 +33,7 @@ Confira `DEPLOY.md` para publicar a interface e ativar o backend.
 
 ## Estado honesto da entrega
 A interface e o armazenamento local estão implementados no repositório. A sincronização Firebase depende de inserir a configuração Web e autenticar. A IA real depende de configurar a chave Gemini como segredo e publicar a Cloud Function. Nenhuma chave privada foi colocada no código.
+
+
+## AI Headquarters
+A especificação técnica e o roadmap da nova central de IA estão em [docs/AI_HEADQUARTERS_ARCHITECTURE.md](docs/AI_HEADQUARTERS_ARCHITECTURE.md), [docs/IMPLEMENTATION_ROADMAP.md](docs/IMPLEMENTATION_ROADMAP.md) e [docs/FIRESTORE_DATA_MODEL.md](docs/FIRESTORE_DATA_MODEL.md). A branch de fundação adiciona um registry server-side para dez agentes com provider/modelo configuráveis individualmente, um Diretor Supremo independente, perfis vocais únicos e adaptadores de modelo Gemini, OpenAI e Anthropic. A ativação de provedores exige configurar as credenciais no Secret Manager e os modelos por variável de ambiente; perfis de voz estão identificados, mas o pipeline de áudio/STT/TTS/WebRTC ainda não foi conectado. Consulte o roadmap para o estado e os critérios de conclusão de cada fase.
