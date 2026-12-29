@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - "cloudflare/**"
+      - "wrangler.toml"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/cloudflare-ci.yml"
       - "app.js"
       - "index.html"
@@ -10,6 +13,9 @@ on:
     branches: [cloudflare-workers-migration]
     paths:
       - "cloudflare/**"
+      - "wrangler.toml"
+      - "package.json"
+      - "package-lock.json"
       - ".github/workflows/cloudflare-ci.yml"
       - "app.js"
       - "index.html"
@@ -21,15 +27,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install Worker dependencies
+      - name: Install dependencies
         run: npm install
       - name: Validate Worker syntax
         run: node --check cloudflare/worker.js
       - name: Validate frontend syntax
         run: node --check app.js
       - name: Validate Worker service name
-        working-directory: cloudflare
-        run: grep -q '^name = "dbv"
- wrangler.toml
-      - name: Validate Wrangler configuration
+        run: grep -Fq 'name = "dbv"' wrangler.toml
+      - name: Validate Wrangler deployment configuration
         run: npx wrangler deploy --dry-run --config wrangler.toml
