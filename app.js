@@ -1,14 +1,14 @@
 const AGENTS=[
-["Backend — Arquitetura","Servidor, APIs, banco de dados, autenticação e segurança.","BACKEND"],
-["Frontend — Interface","Telas, componentes, usabilidade e experiência mobile.","FRONTEND"],
-["Lógica de Programação","Algoritmos, estados, validações e integrações.","LÓGICA"],
-["Lógica de RPG","Progressão, atributos, combate, habilidades e sistemas de jogo.","SISTEMAS RPG"],
-["Regras do Criador","Fidelidade às regras personalizadas e detecção de contradições.","REGRAS"],
-["Design","Identidade visual, hierarquia, legibilidade e consistência.","DESIGN"],
-["Computação","Desempenho, compatibilidade, arquitetura e otimização.","COMPUTAÇÃO"],
-["Programação","Implementação, qualidade, testes e manutenção.","CÓDIGO"],
-["Frontend — Revisão","Revisão independente de interface, acessibilidade e responsividade.","FRONTEND QA"],
-["Backend — Revisão","Revisão independente de APIs, dados, permissões e segurança.","BACKEND QA"]
+["Programador","Implementação, refatoração e manutenção de código.","CÓDIGO"],
+["Designer","Interface, hierarquia visual e experiência mobile.","DESIGN"],
+["Especialista RPG","Regras, ficha, habilidades, transformações e equilíbrio.","SISTEMAS RPG"],
+["Investigador de bugs","Reprodução, causa-raiz e evidências.","BUGS"],
+["QA","Testes automatizados, regressões e compatibilidade.","TESTES"],
+["Engenheiro de dados","Persistência, migrações, backup e integridade.","DADOS"],
+["Analista de inteligência","Pesquisa técnica e comparação de soluções.","PESQUISA"],
+["Especialista em segurança","Autenticação, autorização, ameaças e segredos.","SEGURANÇA"],
+["Diretor criativo","Missões, conteúdo, narrativa e sistemas.","CRIATIVO"],
+["Monitor","Saúde, custos, erros e tarefas preventivas.","MONITOR"]
 ];
 const DEFAULT_RULES=[
 "RPG textual: não criar experiência 3D, joystick ou mundo 3D como tela principal.",
