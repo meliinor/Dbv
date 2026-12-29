@@ -4,14 +4,14 @@ Backend alternativo para substituir Firebase Cloud Functions. Mantém Firebase A
 
 ## Estado
 
-Este código está na branch `cloudflare-workers-migration`, separado da versão principal. Só deve ser integrado após validação e configuração do Worker.
+Código integrado à branch `main`. O build de produção do Worker `dbv` foi concluído com sucesso em 29/12/2026. Para habilitar as rotas de IA, ainda é necessário configurar os secrets e o binding KV no painel Cloudflare.
 
 ## Configuração no painel Cloudflare
-1. Crie um Worker chamado `dbv` e conecte este repositório/branch, ou publique com Wrangler.
+1. Abra [o Worker dbv no Cloudflare](https://dash.cloudflare.com/976a8f46a6566212db89c8cb74424f38/workers/services/view/dbv/production). O deploy pelo GitHub já está conectado.
 2. Crie um namespace em Workers & Pages → KV, por exemplo `DBV_LIMITS`, e adicione o binding com o nome exato `DBV_LIMITS` nas configurações do Worker. Sem esse binding, as rotas de IA ficam bloqueadas por segurança.
 3. Defina os secrets `GEMINI_API_KEY` e `OPENAI_API_KEY` (adicione apenas os provedores que pretende usar).
 4. Confirme a variável `FIREBASE_PROJECT_ID=dbv-c85a4`.
-5. Publique e copie a URL `https://dbv.<sua-conta>.workers.dev`.
+5. Em Settings → Domains & Routes, copie a URL `https://dbv.<sua-conta>.workers.dev` (o subdomínio é específico da conta).
 6. No DBV, em Configurações, cole essa URL no campo Backend e teste `/health`.
 
 ## Firestore
