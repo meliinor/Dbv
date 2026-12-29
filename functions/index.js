@@ -26,6 +26,10 @@ const GUIDANCE = {
 };
 const PROVIDER_SECRET = { gemini: "GEMINI_API_KEY", openai: "OPENAI_API_KEY", anthropic: "ANTHROPIC_API_KEY" };
 
+function providerIsReady(provider) {
+  try { return Boolean(providerKey(provider)); } catch { return false; }
+}
+
 function cors(req, res) {
   const origin = req.headers.origin;
   if (origin === ORIGIN || origin === "http://localhost:5000" || origin === "http://127.0.0.1:5000") {
@@ -209,9 +213,13 @@ exports.api = onRequest({
   try {
     const decoded = await authenticate(req);
     if (req.method === "GET" && req.path === "/api/agents") {
-      const profiles = await Promise.all(AGENTS.map(async agent => publicAgentProfile(agent, await getAgentConfig(decoded.uid, agent))));
+      const profiles = await Promise.all(AGENTS.map(async agent => {
+        const config = await getAgentConfig(decoded.uid, agent);
+        return { ...publicAgentProfile(agent, config), providerReady: providerIsReady(config.provider) };
+      }));
       const director = { ...DIRECTOR, env: DIRECTOR_ENV };
-      profiles.push(publicAgentProfile(DIRECTOR, await getAgentConfig(decoded.uid, director)));
+      const directorConfig = await getAgentConfig(decoded.uid, director);
+      profiles.push({ ...publicAgentProfile(DIRECTOR, directorConfig), providerReady: providerIsReady(directorConfig.provider) });
       return res.status(200).json({ agents: profiles });
     }
 
