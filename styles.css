@@ -28,3 +28,39 @@
 .whatsapp-chat .group-compose button{border-radius:24px;min-width:88px;background:#00a884;color:white;border:0;font-size:12px}
 .whatsapp-footer{background:#202c33;text-align:center;padding:7px 10px;color:#91a5ac;font-size:9px;border-top:1px solid #304149}
 @media(max-width:620px){.whatsapp-view{height:calc(100dvh - 116px);min-height:380px;padding:0!important}.whatsapp-chat{border-radius:0;border-left:0;border-right:0}.whatsapp-chat .group-bubble{max-width:90%}.whatsapp-chat .group-compose{flex-direction:row;align-items:flex-end}.whatsapp-chat .group-compose button{min-width:48px;width:48px;height:48px;padding:0;font-size:0}.whatsapp-chat .group-compose button:after{content:"➤";font-size:18px}.whatsapp-footer{font-size:8px}}
+
+/* Conversas estilo mensageiro e navegação mobile */
+.mobile-menu-toggle{display:none}
+.sidebar-backdrop{display:none}
+.messenger-shell{height:calc(100vh - 100px);min-height:480px;display:grid;grid-template-columns:280px minmax(0,1fr);border:1px solid #26343c;border-radius:14px;overflow:hidden;background:#0b141a}
+.chat-inbox{background:#111b21;border-right:1px solid #2a3942;overflow:auto}
+.inbox-heading{padding:18px 16px;border-bottom:1px solid #2a3942;display:flex;align-items:center;justify-content:space-between}
+.inbox-heading small{font-size:9px;color:#8fa7ad;letter-spacing:1.3px}
+.inbox-heading h2{font-size:21px;margin:5px 0 0;font-family:'Barlow Condensed'}
+.inbox-label{padding:16px 14px 7px;color:#81959c;font-size:9px;letter-spacing:1px}
+.chat-contact{width:100%;display:flex;align-items:center;gap:11px;padding:12px;border:0;border-bottom:1px solid #26343c;background:transparent;color:#e8edef;text-align:left;cursor:pointer}
+.chat-contact:hover,.chat-contact.active{background:#26343a}
+.contact-avatar{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;background:#30434c;color:#b7d5df;font-size:18px}
+.group-avatar{background:#56412d;color:#ffd19b}
+.contact-copy{min-width:0;flex:1}
+.contact-copy b,.contact-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.contact-copy b{font-size:12px}
+.contact-copy small{font-size:10px;color:#91a3aa;margin-top:5px}
+.contact-mark{font-size:8px;color:#72c99a}
+.chat-back{display:none;background:transparent;border:0;color:#dce7e9;font-size:27px;padding:0 5px}
+.messenger-shell .whatsapp-chat{border:0;border-radius:0;box-shadow:none;min-width:0}
+@media(max-width:620px){
+ .mobile-menu-toggle{display:block;flex:none}
+ .mobile-brand{flex:1}
+ .sidebar{display:flex;position:fixed;top:0;bottom:0;left:0;width:min(290px,86vw);height:100dvh;z-index:50;transform:translateX(-105%);transition:transform .22s ease;box-shadow:12px 0 35px #0008}
+ .sidebar.mobile-open{transform:translateX(0)}
+ .sidebar-backdrop{display:block;position:fixed;inset:0;background:#0009;border:0;z-index:49;opacity:0;pointer-events:none}
+ .sidebar.mobile-open~.sidebar-backdrop{opacity:1;pointer-events:auto}
+ .messenger-shell{display:block;height:calc(100dvh - 115px);min-height:420px;border-radius:0;border-left:0;border-right:0;position:relative}
+ .chat-inbox{height:100%;width:100%;display:block}
+ .messenger-shell .whatsapp-chat{display:none;height:100%}
+ .messenger-shell.chat-mobile-conversation .chat-inbox{display:none}
+ .messenger-shell.chat-mobile-conversation .whatsapp-chat{display:flex}
+ .chat-back{display:block}
+ .whatsapp-view{height:auto;min-height:0}
+}
