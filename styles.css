@@ -28,3 +28,15 @@
 .whatsapp-chat .group-compose button{border-radius:24px;min-width:88px;background:#00a884;color:white;border:0;font-size:12px}
 .whatsapp-footer{background:#202c33;text-align:center;padding:7px 10px;color:#91a5ac;font-size:9px;border-top:1px solid #304149}
 @media(max-width:620px){.whatsapp-view{height:calc(100dvh - 116px);min-height:380px;padding:0!important}.whatsapp-chat{border-radius:0;border-left:0;border-right:0}.whatsapp-chat .group-bubble{max-width:90%}.whatsapp-chat .group-compose{flex-direction:row;align-items:flex-end}.whatsapp-chat .group-compose button{min-width:48px;width:48px;height:48px;padding:0;font-size:0}.whatsapp-chat .group-compose button:after{content:"➤";font-size:18px}.whatsapp-footer{font-size:8px}}
+
+/* Identity laboratory */
+.identity-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.identity-card{display:flex;gap:12px;align-items:flex-start;padding:15px;border:1px solid #4a3829;background:linear-gradient(120deg,#211b17,#14161d);border-radius:11px}
+.identity-card.character{border-color:#34465a;background:linear-gradient(120deg,#182330,#14161d)}
+.identity-mark{width:34px;height:34px;display:grid;place-items:center;flex:none;border-radius:9px;background:#49301e;color:#ffc080;font-weight:800}
+.identity-card.character .identity-mark{background:#263d54;color:#b5d9ff}
+.identity-card small{font-size:8px;letter-spacing:1.2px;color:#e8aa6c}.identity-card.character small{color:#9fc9f4}
+.identity-card h2{font-family:'Barlow Condensed';font-size:20px;margin:4px 0}.identity-card p{font-size:10px;color:var(--muted);line-height:1.5;margin:0}
+.identity-prompt,.identity-output{white-space:pre-wrap;overflow-wrap:anywhere;padding:14px;margin:12px 0;background:#0d1016;border:1px solid #343c4a;border-radius:9px;color:#e7eaf0;font-size:12px;line-height:1.65}
+.identity-prompt{border-left:3px solid var(--orange);font-weight:600}.identity-output{min-height:48px;color:#c9d4e4}
+@media(max-width:620px){.identity-split{grid-template-columns:1fr}.identity-card{padding:12px}}

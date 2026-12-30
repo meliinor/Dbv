@@ -6,3 +6,7 @@ workers_dev = true
 [vars]
 FIREBASE_PROJECT_ID = "dbv-c85a4"
 GEMINI_MODEL = "gemini-2.5-flash"
+
+[[previews.kv_namespaces]]
+binding = "DBV_LIMITS"
+id = "d14ef645628d489aa431cb8db3034008"
