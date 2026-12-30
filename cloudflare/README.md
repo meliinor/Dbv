@@ -5,7 +5,7 @@ Backend do Dragon Ball Versus. Usa Firebase Authentication e Firestore REST com 
 ## Configuração
 
 1. Worker de produção: https://dash.cloudflare.com/976a8f46a6566212db89c8cb74424f38/workers/services/view/dbv/production
-2. Secrets no Cloudflare: `GEMINI_API_KEY` (obrigatório) e, opcionalmente, `OPENAI_API_KEY`.
+2. Secret no Cloudflare: `GEMINI_API_KEY` (obrigatório). O runtime usa Gemini Flash automaticamente.
 3. Variável: `FIREBASE_PROJECT_ID=dbv-c85a4`.
 4. No DBV, em Configurações, mantenha a URL do Worker e teste a conexão.
 
